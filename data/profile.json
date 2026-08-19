@@ -1,0 +1,82 @@
+{
+  "_comment": "Drives job scoring AND form autofill. Edit freely — this is the file you tune.",
+
+  "contact": {
+    "first_name": "",
+    "last_name": "",
+    "full_name": "",
+    "email": "",
+    "phone": "",
+    "location": "",
+    "linkedin": "",
+    "github": "",
+    "website": ""
+  },
+
+  "target_titles": [
+    "software engineer",
+    "full stack engineer",
+    "ai engineer",
+    "machine learning engineer",
+    "backend engineer",
+    "research engineer",
+    "applied ai engineer"
+  ],
+
+  "seniority_level": 3,
+  "_seniority_scale": "0 intern, 1 junior, 2 mid, 3 senior, 4 staff/lead, 5 principal",
+
+  "must_have_skills": [
+    "python",
+    "javascript",
+    "typescript",
+    "react",
+    "node",
+    "rest api",
+    "sql",
+    "cloud",
+    "git"
+  ],
+
+  "nice_to_have_skills": [
+    "llm",
+    "langchain",
+    "openai",
+    "rag",
+    "machine learning",
+    "pytorch",
+    "tensorflow",
+    "nlp",
+    "firebase",
+    "docker",
+    "kubernetes",
+    "aws",
+    "gcp",
+    "azure",
+    "postgres",
+    "mongodb",
+    "spring boot",
+    ".net",
+    "c#",
+    "java",
+    "microservices",
+    "ci/cd",
+    "graphql",
+    "next.js"
+  ],
+
+  "dealbreakers": [
+    "security clearance",
+    "ts/sci",
+    "must be a us citizen",
+    "polygraph",
+    "unpaid",
+    "commission only",
+    "10+ years",
+    "12+ years",
+    "15+ years"
+  ],
+
+  "prefer_remote": true,
+  "min_score": 45
+}

@@ -1,0 +1,6 @@
+requests>=2.31
+PyYAML>=6.0
+reportlab>=4.0
+playwright>=1.40
+openai>=1.30          # if LLM_PROVIDER=openai
+anthropic>=0.34       # if LLM_PROVIDER=anthropic

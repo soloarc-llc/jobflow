@@ -1,0 +1,65 @@
+{
+  "_comment": "Your COMPLETE history — everything you've ever done, kitchen-sink. The tailorer selects FROM this per job and is forbidden from adding anything not here. The more you put in, the better every tailored version gets. Nothing here goes on a resume verbatim unless it's relevant to that job.",
+
+  "contact": {
+    "name": "",
+    "email": "",
+    "phone": "",
+    "location": "",
+    "linkedin": "",
+    "github": "",
+    "website": ""
+  },
+
+  "summary": "One paragraph covering everything you do. The tailorer rewrites this per role.",
+
+  "skills": [
+    "Python", "JavaScript", "TypeScript", "Java", "C#", "SQL",
+    "React", "Next.js", "Node.js", "Express", "Spring Boot", ".NET Core",
+    "REST APIs", "GraphQL", "Microservices",
+    "PostgreSQL", "MongoDB", "Firebase", "Redis",
+    "AWS", "GCP", "Azure", "Docker", "Kubernetes", "CI/CD",
+    "OpenAI API", "LangChain", "RAG", "Prompt Engineering", "LLM Fine-tuning",
+    "PyTorch", "TensorFlow", "scikit-learn", "Pandas", "NumPy",
+    "Git", "Agile", "Unit Testing"
+  ],
+
+  "experience": [
+    {
+      "company": "",
+      "title": "",
+      "location": "",
+      "start": "YYYY-MM",
+      "end": "Present",
+      "bullets": [
+        "Every bullet you could possibly use. Include numbers: latency cut from X to Y, N users served, $Z saved, P95 reduced by N%.",
+        "Write more than fits on one page. The tailorer picks the relevant ones per job.",
+        "Vague bullets produce vague tailored resumes. 'Improved performance' is worthless; 'cut API p95 from 800ms to 120ms by adding Redis caching' survives tailoring."
+      ]
+    }
+  ],
+
+  "projects": [
+    {
+      "name": "",
+      "bullets": [
+        "Side projects and research count — especially for AI roles where shipped LLM work beats coursework.",
+        "Include the stack explicitly so keyword matching can find it."
+      ]
+    }
+  ],
+
+  "education": [
+    {
+      "institution": "",
+      "degree": "",
+      "field": "",
+      "year": "",
+      "detail": "Research focus, relevant coursework, GPA if strong, publications"
+    }
+  ],
+
+  "publications": [],
+  "certifications": [],
+  "languages": []
+}

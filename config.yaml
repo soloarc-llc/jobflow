@@ -1,0 +1,64 @@
+# Which company job boards to pull from.
+#
+# How to find a company's slug:
+#   Greenhouse -> boards.greenhouse.io/SLUG          or job-boards.greenhouse.io/SLUG
+#   Lever      -> jobs.lever.co/SLUG
+#   Ashby      -> jobs.ashbyhq.com/SLUG
+#   Workable   -> apply.workable.com/SLUG
+#
+# Verify each one loads before adding it. A dead slug just logs an error and
+# the run continues. Add every company you'd actually work for — this list is
+# the single biggest lever on how many good matches you see.
+
+boards:
+  - {source: greenhouse, slug: anthropic,        name: Anthropic}
+  - {source: greenhouse, slug: databricks,       name: Databricks}
+  - {source: greenhouse, slug: stripe,           name: Stripe}
+  - {source: greenhouse, slug: doordash,         name: DoorDash}
+  - {source: greenhouse, slug: robinhood,        name: Robinhood}
+  - {source: greenhouse, slug: samsara,          name: Samsara}
+  - {source: greenhouse, slug: gitlab,           name: GitLab}
+  - {source: lever,      slug: netflix,          name: Netflix}
+  - {source: lever,      slug: plaid,            name: Plaid}
+  - {source: ashby,      slug: openai,           name: OpenAI}
+  - {source: ashby,      slug: ramp,             name: Ramp}
+  - {source: ashby,      slug: linear,           name: Linear}
+
+filters:
+  # A job must contain at least one of these in the title.
+  title_include:
+    - software engineer
+    - full stack
+    - fullstack
+    - backend
+    - machine learning
+    - ml engineer
+    - ai engineer
+    - applied scientist
+    - research engineer
+    - data scientist
+    - developer
+
+  # And none of these.
+  title_exclude:
+    - intern
+    - principal
+    - director
+    - vp
+    - head of
+    - manager
+    - sales
+    - recruiter
+    - marketing
+    - designer
+    - hardware
+    - mechanical
+
+  require_remote: false
+  locations:            # ignored for remote roles
+    - minneapolis
+    - saint paul
+    - st. paul
+    - minnesota
+    - remote
+    - united states
