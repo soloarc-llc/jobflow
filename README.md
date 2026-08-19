@@ -1,5 +1,8 @@
 # jobflow
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Try the demo](https://img.shields.io/badge/demo-live-2452e8)](https://krishnatejaganesh.github.io/jobflow/)
+
 Local-first job application pipeline. Aggregates postings from ATS job boards,
 never resurfaces a job you already applied to, generates an ATS-parseable resume
 tailored per role, and autofills the application form for your review.
@@ -28,7 +31,7 @@ That's it — `tailor` works immediately using the built-in rule-based engine
 (see [Two tailoring engines](#two-tailoring-engines) below). No `.env`, no
 API key, nothing to sign up for.
 
-Then fill in three files:
+Before running it against real jobs, fill in three files:
 
 | File | What goes in it |
 |---|---|
