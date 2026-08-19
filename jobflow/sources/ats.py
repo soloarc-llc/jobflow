@@ -9,13 +9,21 @@ every time a company restyles its careers page.
 Not included on purpose: LinkedIn and Indeed. Their ToS prohibit automated
 collection and they actively fingerprint bots. Scraping them is the fastest
 way to get your account restricted.
+
+Each fetcher is split into network I/O (`<source>()`) and a pure
+`parse_<source>(data, ...)` function with no I/O. The split exists so the
+GitHub Pages web app — which does the HTTP call itself via browser `fetch()`
+(these APIs are all CORS-open) — can hand the raw JSON to the exact same
+parsing logic the CLI uses, instead of a parallel reimplementation that could
+silently drift from it. `requests` is imported lazily inside `_get()`, the
+only function that needs it, so the pure parsers stay dependency-free and
+this module can be loaded into Pyodide (which doesn't ship `requests`
+pre-installed) without pulling it in.
 """
 
 import html
 import re
 import time
-
-import requests
 
 UA = "jobflow/0.1 (personal job search tool)"
 TIMEOUT = 20
@@ -37,6 +45,7 @@ def _clean(raw: str) -> str:
 
 
 def _get(url: str, **kw):
+    import requests
     r = requests.get(url, headers={"User-Agent": UA}, timeout=TIMEOUT, **kw)
     r.raise_for_status()
     return r.json()
@@ -46,13 +55,29 @@ def _is_remote(text: str) -> bool:
     return bool(re.search(r"\bremote\b|\bwork from home\b|\bdistributed\b", text or "", re.I))
 
 
+URL_BUILDERS = {
+    "greenhouse": lambda slug: f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true",
+    "lever": lambda slug: f"https://api.lever.co/v0/postings/{slug}?mode=json",
+    "ashby": lambda slug: f"https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=false",
+    "workable": lambda slug: f"https://apply.workable.com/api/v1/widget/accounts/{slug}?details=true",
+}
+
+
+def board_url(source: str, slug: str) -> str:
+    """The URL a board's raw JSON lives at. Pure/no I/O — used by both the
+    CLI's own fetchers below and the GitHub Pages app, which does the actual
+    HTTP call itself via browser fetch()."""
+    fn = URL_BUILDERS.get(source)
+    if not fn:
+        raise ValueError(f"unknown source: {source}")
+    return fn(slug)
+
+
 # --------------------------------------------------------------------------- #
 # Greenhouse
 # --------------------------------------------------------------------------- #
-def greenhouse(board_token: str, company_name: str = "") -> list[dict]:
-    url = f"https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs?content=true"
-    data = _get(url)
-    company = company_name or board_token
+def parse_greenhouse(data: dict, company_name: str = "", slug: str = "") -> list[dict]:
+    company = company_name or slug
     out = []
     for j in data.get("jobs", []):
         loc = (j.get("location") or {}).get("name", "")
@@ -70,13 +95,16 @@ def greenhouse(board_token: str, company_name: str = "") -> list[dict]:
     return out
 
 
+def greenhouse(board_token: str, company_name: str = "") -> list[dict]:
+    data = _get(board_url("greenhouse", board_token))
+    return parse_greenhouse(data, company_name, board_token)
+
+
 # --------------------------------------------------------------------------- #
 # Lever
 # --------------------------------------------------------------------------- #
-def lever(company_slug: str, company_name: str = "") -> list[dict]:
-    url = f"https://api.lever.co/v0/postings/{company_slug}?mode=json"
-    data = _get(url)
-    company = company_name or company_slug
+def parse_lever(data: list, company_name: str = "", slug: str = "") -> list[dict]:
+    company = company_name or slug
     out = []
     for j in data:
         cats = j.get("categories") or {}
@@ -98,13 +126,16 @@ def lever(company_slug: str, company_name: str = "") -> list[dict]:
     return out
 
 
+def lever(company_slug: str, company_name: str = "") -> list[dict]:
+    data = _get(board_url("lever", company_slug))
+    return parse_lever(data, company_name, company_slug)
+
+
 # --------------------------------------------------------------------------- #
 # Ashby
 # --------------------------------------------------------------------------- #
-def ashby(board_name: str, company_name: str = "") -> list[dict]:
-    url = f"https://api.ashbyhq.com/posting-api/job-board/{board_name}?includeCompensation=false"
-    data = _get(url)
-    company = company_name or board_name
+def parse_ashby(data: dict, company_name: str = "", slug: str = "") -> list[dict]:
+    company = company_name or slug
     out = []
     for j in data.get("jobs", []):
         loc = j.get("location", "") or ""
@@ -122,13 +153,16 @@ def ashby(board_name: str, company_name: str = "") -> list[dict]:
     return out
 
 
+def ashby(board_name: str, company_name: str = "") -> list[dict]:
+    data = _get(board_url("ashby", board_name))
+    return parse_ashby(data, company_name, board_name)
+
+
 # --------------------------------------------------------------------------- #
 # Workable
 # --------------------------------------------------------------------------- #
-def workable(subdomain: str, company_name: str = "") -> list[dict]:
-    url = f"https://apply.workable.com/api/v1/widget/accounts/{subdomain}?details=true"
-    data = _get(url)
-    company = company_name or data.get("name") or subdomain
+def parse_workable(data: dict, company_name: str = "", slug: str = "") -> list[dict]:
+    company = company_name or data.get("name") or slug
     out = []
     for j in data.get("jobs", []):
         loc = ", ".join(filter(None, [j.get("city"), j.get("state"), j.get("country")]))
@@ -146,11 +180,23 @@ def workable(subdomain: str, company_name: str = "") -> list[dict]:
     return out
 
 
+def workable(subdomain: str, company_name: str = "") -> list[dict]:
+    data = _get(board_url("workable", subdomain))
+    return parse_workable(data, company_name, subdomain)
+
+
 FETCHERS = {
     "greenhouse": greenhouse,
     "lever": lever,
     "ashby": ashby,
     "workable": workable,
+}
+
+PARSERS = {
+    "greenhouse": parse_greenhouse,
+    "lever": parse_lever,
+    "ashby": parse_ashby,
+    "workable": parse_workable,
 }
 
 
@@ -159,3 +205,12 @@ def fetch(source: str, slug: str, company_name: str = "") -> list[dict]:
     if not fn:
         raise ValueError(f"unknown source: {source}")
     return fn(slug, company_name)
+
+
+def parse(source: str, data, company_name: str = "", slug: str = "") -> list[dict]:
+    """Pure counterpart to fetch(): takes already-fetched JSON instead of a
+    URL. Used by the GitHub Pages app, which does the HTTP call itself."""
+    fn = PARSERS.get(source)
+    if not fn:
+        raise ValueError(f"unknown source: {source}")
+    return fn(data, company_name, slug)

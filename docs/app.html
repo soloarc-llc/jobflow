@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jobflow app — fetch, score, tailor</title>
+<meta name="description" content="Run the jobflow pipeline in your browser: pull real postings, score them against your profile, and tailor your resume. No install, no API key, nothing leaves your browser.">
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div>Loading Python runtime (first run only, ~10MB)…</div>
+</div>
+
+<header class="site">
+  <div class="bar">
+    <a class="brand" href="index.html"><span class="dot"></span> jobflow</a>
+    <nav class="links">
+      <a href="index.html">Home</a>
+      <a href="app.html" class="active">App</a>
+      <a href="https://github.com/krishnatejaganesh/jobflow">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="app-main">
+  <div class="banner">
+    <strong>Heads up:</strong>&nbsp;this app can fetch, score, and tailor for real —
+    it can't autofill or submit applications (that needs a real browser
+    process on your machine) or run on a schedule. For those, run the CLI
+    locally — see the <a href="index.html#install">install instructions</a>.
+  </div>
+
+  <nav class="links" style="margin-bottom:20px; display:flex; gap:4px;">
+    <button class="btn btn-ghost tab-btn active" data-tab="setup" type="button">1. Setup</button>
+    <button class="btn btn-ghost tab-btn" data-tab="jobs" type="button">2. Jobs</button>
+    <button class="btn btn-ghost tab-btn" data-tab="status" type="button">3. Status</button>
+  </nav>
+
+  <!-- ===================== SETUP TAB ===================== -->
+  <div class="tab-panel active" id="tab-setup">
+    <p class="section-sub">
+      Pre-filled with sample data so you can try everything immediately.
+      Paste your own <code>master_resume.json</code> / <code>profile.json</code>
+      here when you're ready — same shape as the local CLI uses. Nothing you
+      enter leaves your browser except the direct fetch to job-board APIs.
+    </p>
+
+    <div class="panel" style="margin-bottom:16px;">
+      <h3>Master resume (JSON)</h3>
+      <textarea id="masterInput" style="height:220px;" spellcheck="false"></textarea>
+    </div>
+
+    <div class="panel" style="margin-bottom:16px;">
+      <h3>Profile (JSON) — drives scoring</h3>
+      <textarea id="profileInput" style="height:160px;" spellcheck="false"></textarea>
+    </div>
+
+    <div class="panel" style="margin-bottom:16px;">
+      <h3>Filters — applied before scoring, one keyword per line</h3>
+      <div class="field-row">
+        <div>
+          <label for="titleIncludeInput">Title must include at least one of</label>
+          <textarea id="titleIncludeInput" style="height:100px;" spellcheck="false"></textarea>
+        </div>
+        <div>
+          <label for="titleExcludeInput">Title must not include any of</label>
+          <textarea id="titleExcludeInput" style="height:100px;" spellcheck="false"></textarea>
+        </div>
+      </div>
+      <label style="display:flex; align-items:center; gap:6px; margin-top:8px;">
+        <input type="checkbox" id="requireRemoteInput" style="width:auto;"> Remote roles only
+      </label>
+    </div>
+
+    <div class="panel" style="margin-bottom:16px;">
+      <h3>Boards to pull from</h3>
+      <div id="boardsList"></div>
+      <button class="btn btn-sm btn-ghost" id="addBoardBtn" type="button">+ Add board</button>
+    </div>
+
+    <div class="cta-row">
+      <button class="btn btn-primary" id="saveSetupBtn" type="button">Save</button>
+      <button class="btn btn-ghost" id="loadSampleBtn" type="button">Reset to sample data</button>
+    </div>
+    <div id="setupStatus" class="status-line"></div>
+  </div>
+
+  <!-- ===================== JOBS TAB ===================== -->
+  <div class="tab-panel" id="tab-jobs">
+    <div class="job-toolbar">
+      <button class="btn btn-primary" id="fetchBtn" type="button">Fetch new jobs</button>
+      <label>Min score
+        <input type="number" id="minScoreFilter" value="0" min="0" max="100" style="width:60px;">
+      </label>
+      <label>Show
+        <select id="showFilter">
+          <option value="unapplied" selected>Unapplied</option>
+          <option value="all">All</option>
+          <option value="applied">Applied</option>
+        </select>
+      </label>
+      <div class="spacer"></div>
+      <span id="jobCount" class="status-line" style="margin:0;"></span>
+    </div>
+    <div id="fetchStatus" class="status-line" style="margin-bottom:14px;"></div>
+    <div class="job-list" id="jobList"></div>
+  </div>
+
+  <!-- ===================== STATUS TAB ===================== -->
+  <div class="tab-panel" id="tab-status">
+    <div class="stat-grid" id="statTiles"></div>
+    <div style="margin-top:24px;">
+      <button class="btn btn-danger" id="resetBtn" type="button">Reset local data</button>
+      <p class="status-line">Clears your resume, profile, boards, and job history from this browser only.</p>
+    </div>
+  </div>
+</main>
+
+<div class="modal-overlay hidden" id="modalOverlay">
+  <div class="modal" id="modalBody"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v314.0.5/full/pyodide.js"></script>
+<script src="assets/app.js"></script>
+
+</body>
+</html>

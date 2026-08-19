@@ -5,155 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>jobflow — local-first job application pipeline</title>
 <meta name="description" content="Free, open-source job application pipeline. Fetch postings, tailor your resume, and autofill applications — no API key, no signup, runs on your machine.">
-<style>
-  :root {
-    --bg: #ffffff;
-    --bg-raised: #f6f7f9;
-    --bg-code: #0f1115;
-    --text: #14161a;
-    --text-dim: #565c66;
-    --border: #e3e5e9;
-    --accent: #2452e8;
-    --accent-text: #ffffff;
-    --good: #157a45;
-    --chip-bg: #eef1f8;
-    --chip-bg-hit: #dbe6ff;
-    --chip-text-hit: #1a3fb8;
-    --code-text: #d7dbe3;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #0f1115;
-      --bg-raised: #171a20;
-      --bg-code: #0a0c10;
-      --text: #eef0f3;
-      --text-dim: #9aa1ac;
-      --border: #262a32;
-      --accent: #6a8dff;
-      --accent-text: #0b1020;
-      --good: #4fd08a;
-      --chip-bg: #1d222b;
-      --chip-bg-hit: #223257;
-      --chip-text-hit: #a9bfff;
-      --code-text: #d7dbe3;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #0f1115;
-    --bg-raised: #171a20;
-    --bg-code: #0a0c10;
-    --text: #eef0f3;
-    --text-dim: #9aa1ac;
-    --border: #262a32;
-    --accent: #6a8dff;
-    --accent-text: #0b1020;
-    --good: #4fd08a;
-    --chip-bg: #1d222b;
-    --chip-bg-hit: #223257;
-    --chip-text-hit: #a9bfff;
-    --code-text: #d7dbe3;
-  }
-
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-  }
-  a { color: var(--accent); }
-  .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
-  code, pre, textarea, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-
-  header.site {
-    border-bottom: 1px solid var(--border);
-    position: sticky; top: 0; background: var(--bg); z-index: 10;
-  }
-  header.site .bar {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 14px 24px; max-width: 920px; margin: 0 auto;
-  }
-  .brand { font-weight: 700; font-size: 1.05rem; text-decoration: none; color: var(--text); display: flex; align-items: center; gap: 8px; }
-  .brand .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--good); display: inline-block; }
-  nav.links a { color: var(--text-dim); text-decoration: none; margin-left: 20px; font-size: 0.92rem; }
-  nav.links a:hover { color: var(--text); }
-
-  .hero { padding: 72px 0 40px; }
-  .hero h1 { font-size: 2.4rem; line-height: 1.15; margin: 0 0 16px; letter-spacing: -0.01em; }
-  .hero p.lead { font-size: 1.15rem; color: var(--text-dim); max-width: 640px; margin: 0 0 22px; }
-  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
-  .badge {
-    font-size: 0.82rem; font-weight: 600; padding: 5px 11px; border-radius: 999px;
-    background: var(--chip-bg); color: var(--text-dim); border: 1px solid var(--border);
-  }
-  .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
-  .btn {
-    display: inline-block; padding: 11px 18px; border-radius: 9px; font-weight: 600;
-    text-decoration: none; font-size: 0.95rem; border: 1px solid transparent; cursor: pointer;
-  }
-  .btn-primary { background: var(--accent); color: var(--accent-text); }
-  .btn-ghost { background: transparent; color: var(--text); border-color: var(--border); }
-  .btn:disabled { opacity: 0.55; cursor: default; }
-
-  section { padding: 44px 0; border-top: 1px solid var(--border); }
-  section > h2 { font-size: 1.5rem; margin: 0 0 8px; }
-  section > p.section-sub { color: var(--text-dim); margin: 0 0 28px; max-width: 640px; }
-
-  .pipeline { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .pipe-step {
-    background: var(--bg-raised); border: 1px solid var(--border); border-radius: 10px;
-    padding: 14px 16px; flex: 1 1 140px; min-width: 140px;
-  }
-  .pipe-step .name { font-weight: 700; margin-bottom: 4px; }
-  .pipe-step .desc { font-size: 0.85rem; color: var(--text-dim); }
-  .pipe-arrow { color: var(--text-dim); font-size: 1.3rem; }
-
-  table.engines { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
-  table.engines th, table.engines td {
-    text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top;
-  }
-  table.engines th { color: var(--text-dim); font-weight: 600; }
-  table.engines td.free { color: var(--good); font-weight: 600; }
-
-  .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  @media (max-width: 760px) { .demo-grid { grid-template-columns: 1fr; } }
-  .panel { background: var(--bg-raised); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-  .panel h3 { margin: 0 0 10px; font-size: 0.95rem; }
-  .panel label { display: block; font-size: 0.8rem; color: var(--text-dim); margin: 10px 0 4px; }
-  .panel textarea, .panel input {
-    width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-    border-radius: 8px; padding: 9px 10px; font-size: 0.82rem; resize: vertical;
-  }
-  .panel textarea#masterInput { height: 260px; }
-  .panel textarea#jobDesc { height: 110px; }
-
-  #demoStatus { font-size: 0.85rem; color: var(--text-dim); margin-top: 10px; min-height: 1.2em; }
-  #demoStatus.error { color: #d1495b; }
-
-  .result-mode { display: inline-block; font-size: 0.78rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--chip-bg-hit); color: var(--chip-text-hit); margin-bottom: 14px; }
-  .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 16px; }
-  .chip { font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; background: var(--chip-bg); color: var(--text-dim); }
-  .chip.hit { background: var(--chip-bg-hit); color: var(--chip-text-hit); font-weight: 600; }
-  .exp-card { border-left: 3px solid var(--border); padding-left: 12px; margin-bottom: 14px; }
-  .exp-card .role { font-weight: 700; font-size: 0.92rem; }
-  .exp-card ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.87rem; }
-  .exp-card li:first-child { font-weight: 600; }
-  details.raw { margin-top: 16px; }
-  details.raw summary { cursor: pointer; color: var(--text-dim); font-size: 0.82rem; }
-  details.raw pre {
-    background: var(--bg-code); color: var(--code-text); padding: 14px; border-radius: 8px;
-    overflow-x: auto; font-size: 0.78rem; margin-top: 8px;
-  }
-
-  .install pre {
-    background: var(--bg-code); color: var(--code-text); padding: 16px 18px; border-radius: 10px;
-    overflow-x: auto; font-size: 0.86rem; margin: 0 0 14px;
-  }
-
-  footer { padding: 32px 0 60px; color: var(--text-dim); font-size: 0.85rem; }
-  footer a { color: var(--text-dim); }
-</style>
+<link rel="stylesheet" href="assets/theme.css">
 </head>
 <body>
 
@@ -161,7 +13,7 @@
   <div class="bar">
     <a class="brand" href="#top"><span class="dot"></span> jobflow</a>
     <nav class="links">
-      <a href="#demo">Try it</a>
+      <a href="app.html">Open the app</a>
       <a href="#install">Install</a>
       <a href="https://github.com/krishnatejaganesh/jobflow">GitHub</a>
     </nav>
@@ -185,14 +37,14 @@
       default. No API key. No SaaS tier. No telemetry.
     </p>
     <div class="cta-row">
-      <a class="btn btn-primary" href="#demo">Try the tailoring engine →</a>
+      <a class="btn btn-primary" href="app.html">Open the app →</a>
       <a class="btn btn-ghost" href="https://github.com/krishnatejaganesh/jobflow">View on GitHub</a>
     </div>
   </section>
 
   <section id="pipeline">
     <h2>How it works</h2>
-    <p class="section-sub">Five stages, each a plain Python module you can read in a few minutes.</p>
+    <p class="section-sub">Five stages, each a plain Python module you can read in a few minutes. The app runs the first three for real, right in your browser.</p>
     <div class="pipeline">
       <div class="pipe-step"><div class="name">fetch</div><div class="desc">Pull postings from Greenhouse, Lever, Ashby, Workable — public JSON APIs, no scraping.</div></div>
       <div class="pipe-arrow">→</div>
@@ -200,10 +52,24 @@
       <div class="pipe-arrow">→</div>
       <div class="pipe-step"><div class="name">tailor</div><div class="desc">Reorder your resume toward the job. Free by default — see below.</div></div>
       <div class="pipe-arrow">→</div>
-      <div class="pipe-step"><div class="name">apply</div><div class="desc">Playwright fills the form and hands you the browser. It never clicks submit.</div></div>
+      <div class="pipe-step"><div class="name">apply</div><div class="desc">Playwright fills the form and hands you the browser. It never clicks submit. CLI only.</div></div>
       <div class="pipe-arrow">→</div>
-      <div class="pipe-step"><div class="name">log</div><div class="desc">SQLite remembers every application, so a reposted req never resurfaces.</div></div>
+      <div class="pipe-step"><div class="name">log</div><div class="desc">SQLite remembers every application, so a reposted req never resurfaces. CLI only.</div></div>
     </div>
+  </section>
+
+  <section id="app-cta">
+    <h2>Try it — this is a real app, not a mockup</h2>
+    <p class="section-sub">
+      The <a href="app.html">web app</a> fetches from the real Greenhouse/Lever/Ashby/Workable
+      APIs directly from your browser, scores what it finds against your profile,
+      and tailors your resume — all running the actual Python package
+      (via <a href="https://pyodide.org/">Pyodide</a>, compiled to WebAssembly)
+      instead of a JS reimplementation. Your resume and job data stay in your
+      browser's local storage; nothing is sent anywhere except the direct
+      calls to those public job-board APIs.
+    </p>
+    <a class="btn btn-primary" href="app.html">Open the app →</a>
   </section>
 
   <section id="engines">
@@ -214,7 +80,7 @@
       calls — you have to opt in on purpose by setting <code>LLM_PROVIDER</code>.
     </p>
     <table class="engines">
-      <tr><th></th><th>Rule-based (default)</th><th>LLM (opt-in)</th></tr>
+      <tr><th></th><th>Rule-based (default)</th><th>LLM (opt-in, CLI only)</th></tr>
       <tr><td>Cost</td><td class="free">Free</td><td>Paid API calls</td></tr>
       <tr><td>Setup</td><td class="free">None</td><td><code>.env</code> + your own API key</td></tr>
       <tr><td>What it does</td><td>Reorders skills &amp; bullets by keyword overlap with the job</td><td>Also rewrites bullets in the job's own language and flags requirement gaps</td></tr>
@@ -222,45 +88,9 @@
     </table>
   </section>
 
-  <section id="demo">
-    <h2>Try the rule-based engine, right here</h2>
-    <p class="section-sub">
-      This runs the actual <code>tailor_rules.py</code> module from the repo,
-      compiled to WebAssembly in your browser via
-      <a href="https://pyodide.org/">Pyodide</a> — not a reimplementation.
-      Nothing leaves your browser. Edit the sample resume and job description,
-      or paste your own, and click Tailor.
-    </p>
-
-    <div class="demo-grid">
-      <div class="panel">
-        <h3>Input</h3>
-        <label for="masterInput">Master resume (JSON)</label>
-        <textarea id="masterInput" spellcheck="false"></textarea>
-        <label for="jobTitle">Job title</label>
-        <input id="jobTitle" type="text">
-        <label for="jobCompany">Company</label>
-        <input id="jobCompany" type="text">
-        <label for="jobDesc">Job description</label>
-        <textarea id="jobDesc" spellcheck="false"></textarea>
-        <div class="cta-row" style="margin-top:14px;">
-          <button class="btn btn-primary" id="runDemo">Tailor my resume →</button>
-        </div>
-        <div id="demoStatus">Click "Tailor my resume" to load the Python runtime (~10MB, first time only) and run it.</div>
-      </div>
-
-      <div class="panel">
-        <h3>Result</h3>
-        <div id="resultBox">
-          <p style="color:var(--text-dim); font-size:0.88rem;">Output will appear here.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section id="install" class="install">
-    <h2>Run it for real</h2>
-    <p class="section-sub">This demo only shows tailoring. Fetching real postings, scoring, and autofilling applications need a real Python process on your machine.</p>
+    <h2>Run it for real, locally</h2>
+    <p class="section-sub">The web app covers fetch, score, and tailor. Autofilling applications and running on a schedule need a real Python process on your machine.</p>
     <pre>git clone https://github.com/krishnatejaganesh/jobflow.git
 cd jobflow
 pip install -r requirements.txt
@@ -281,140 +111,6 @@ python -m jobflow apply     # fill a form for your review — never submits</pre
     <a href="https://github.com/krishnatejaganesh/jobflow">github.com/krishnatejaganesh/jobflow</a>
   </div>
 </footer>
-
-<script src="https://cdn.jsdelivr.net/pyodide/v314.0.5/full/pyodide.js"></script>
-<script>
-(function () {
-  "use strict";
-
-  var SAMPLE_MASTER = {
-    contact: { name: "Alex Rivera", email: "alex@example.com", phone: "", location: "Remote", linkedin: "", github: "", website: "" },
-    summary: "Full-stack engineer who enjoys shipping end-to-end features, from API design to the UI that calls them.",
-    skills: ["Python", "JavaScript", "TypeScript", "React", "Node.js", "PostgreSQL", "AWS", "Docker", "REST APIs", "Kubernetes"],
-    experience: [
-      {
-        company: "Northwind Labs", title: "Software Engineer", location: "Remote",
-        start: "2022-06", end: "Present",
-        bullets: [
-          "Rebuilt the onboarding flow in React, cutting signup drop-off by 18%.",
-          "Designed a Python REST API on AWS handling 3M requests/day with sub-100ms p95 latency.",
-          "Migrated batch jobs to Kubernetes, cutting infra cost by 30%.",
-          "Mentored two interns through their first production PRs."
-        ]
-      },
-      {
-        company: "Campus Dev Club", title: "Project Lead", location: "On campus",
-        start: "2020-09", end: "2022-05",
-        bullets: [
-          "Led a 5-person team building a course-registration tool used by 1,200 students.",
-          "Set up CI/CD with GitHub Actions and Docker for the team's four active projects."
-        ]
-      }
-    ],
-    projects: [
-      {
-        name: "recipe-sync",
-        bullets: [
-          "Built a Node.js + PostgreSQL API syncing recipes across devices offline-first.",
-          "Wrote a TypeScript CLI for bulk-importing recipes from CSV."
-        ]
-      }
-    ],
-    education: [
-      { institution: "State University", degree: "B.S.", field: "Computer Science", year: "2022", detail: "Relevant coursework: Distributed Systems, Databases" }
-    ]
-  };
-
-  var SAMPLE_JOB_TITLE = "Backend Engineer";
-  var SAMPLE_JOB_COMPANY = "Acme Cloud";
-  var SAMPLE_JOB_DESC = "We're looking for a Backend Engineer to help build and scale our Python APIs on AWS. You'll work closely with the platform team on Kubernetes-based infrastructure and help improve our REST API reliability. Experience with PostgreSQL and Docker is a plus.";
-
-  document.getElementById("masterInput").value = JSON.stringify(SAMPLE_MASTER, null, 2);
-  document.getElementById("jobTitle").value = SAMPLE_JOB_TITLE;
-  document.getElementById("jobCompany").value = SAMPLE_JOB_COMPANY;
-  document.getElementById("jobDesc").value = SAMPLE_JOB_DESC;
-
-  var pyodidePromise = null;
-  function getPyodide() {
-    if (!pyodidePromise) {
-      pyodidePromise = (async function () {
-        var pyodide = await loadPyodide();
-        var resp = await fetch("py/tailor_rules.py");
-        var src = await resp.text();
-        pyodide.FS.writeFile("tailor_rules.py", src);
-        pyodide.runPython("import sys\nsys.path.insert(0, '.')\nimport tailor_rules");
-        return pyodide;
-      })();
-    }
-    return pyodidePromise;
-  }
-
-  function setStatus(text, isError) {
-    var el = document.getElementById("demoStatus");
-    el.textContent = text;
-    el.className = isError ? "error" : "";
-  }
-
-  function esc(s) {
-    var d = document.createElement("div");
-    d.textContent = String(s == null ? "" : s);
-    return d.innerHTML;
-  }
-
-  function renderResult(data) {
-    var matched = new Set((data.keywords_matched || []).map(function (s) { return s.toLowerCase(); }));
-    var html = "";
-    html += '<span class="result-mode">' + esc(data._mode || "rule-based") + '</span>';
-
-    html += '<div><strong style="font-size:0.85rem;">Skills</strong></div><div class="chip-list">';
-    (data.skills || []).forEach(function (s) {
-      var hit = matched.has(s.toLowerCase());
-      html += '<span class="chip' + (hit ? ' hit' : '') + '">' + esc(s) + '</span>';
-    });
-    html += '</div>';
-
-    (data.experience || []).forEach(function (e) {
-      html += '<div class="exp-card"><div class="role">' + esc(e.title) + ', ' + esc(e.company) + '</div><ul>';
-      (e.bullets || []).forEach(function (b) { html += '<li>' + esc(b) + '</li>'; });
-      html += '</ul></div>';
-    });
-
-    html += '<div style="font-size:0.85rem; color:var(--text-dim); margin-top:6px;">' + esc(data.fit_notes || "") + '</div>';
-
-    html += '<details class="raw"><summary>View raw JSON output</summary><pre>' + esc(JSON.stringify(data, null, 2)) + '</pre></details>';
-
-    document.getElementById("resultBox").innerHTML = html;
-  }
-
-  async function runDemo() {
-    var btn = document.getElementById("runDemo");
-    btn.disabled = true;
-    setStatus("Loading Python runtime (first run only, ~10MB)…", false);
-    try {
-      var master = JSON.parse(document.getElementById("masterInput").value);
-      var job = {
-        title: document.getElementById("jobTitle").value,
-        company: document.getElementById("jobCompany").value,
-        description: document.getElementById("jobDesc").value
-      };
-      var pyodide = await getPyodide();
-      setStatus("Running tailor_rules.tailor()…", false);
-      var tailorFn = pyodide.globals.get("tailor_rules").tailor;
-      var resultProxy = tailorFn(pyodide.toPy(master), pyodide.toPy(job));
-      var result = resultProxy.toJs({ dict_converter: Object.fromEntries });
-      resultProxy.destroy();
-      renderResult(result);
-      setStatus("Done — ran entirely in your browser, nothing was sent anywhere.", false);
-    } catch (err) {
-      setStatus("Error: " + (err && err.message ? err.message : err), true);
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
-  document.getElementById("runDemo").addEventListener("click", runDemo);
-})();
-</script>
 
 </body>
 </html>
