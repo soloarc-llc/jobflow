@@ -1,7 +1,7 @@
 # jobflow
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Try the demo](https://img.shields.io/badge/demo-live-2452e8)](https://krishnatejaganesh.github.io/jobflow/)
+[![Try the demo](https://img.shields.io/badge/demo-live-2452e8)](https://soloarc-llc.github.io/jobflow/)
 
 Local-first job application pipeline. Aggregates postings from ATS job boards,
 never resurfaces a job you already applied to, generates an ATS-parseable resume
@@ -204,6 +204,6 @@ MIT licensed — free to use, fork, and modify. Built for job-seekers, not as
 a SaaS funnel; there's no paid tier, no telemetry, no account to create.
 
 - Try the tailoring engine in your browser, no install, at the project's
-  [GitHub Pages site](https://krishnatejaganesh.github.io/jobflow/).
+  [GitHub Pages site](https://soloarc-llc.github.io/jobflow/).
 - Found a bug or a stale board slug? Issues and PRs welcome.
 - Run the test suite before sending a PR: `python3 -m unittest discover -s tests -v`.
